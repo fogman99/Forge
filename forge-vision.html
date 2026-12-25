@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071015"><title>FORGE VISION</title>
+<style>
+:root{color-scheme:dark;--bg:#071015;--panel:#101d24;--line:#29414b;--cyan:#39e6ff;--orange:#ff8a24;--muted:#91a6ad;--green:#55e6a5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#16323d,var(--bg) 55%);color:#eafaff;font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding:18px 14px 40px}
+main{max-width:850px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 18px}.brand{font-weight:900;letter-spacing:3px;color:var(--cyan);font-size:22px}.sub{color:var(--muted);font-size:11px;letter-spacing:2px}.pill{border:1px solid #34616b;color:var(--green);border-radius:99px;padding:6px 10px;font-size:11px}
+h2{font-size:15px;letter-spacing:1px;margin:0 0 12px}.panel{background:linear-gradient(145deg,#13232b,#0b171d);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 28px #0005}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#081319;border:1px solid #203842;border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:23px;margin-top:4px;font-variant-numeric:tabular-nums}
+button,.filebtn{background:#12313b;color:#eaffff;border:1px solid #347280;border-radius:11px;padding:12px 14px;font-weight:750;font-size:14px;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:8px}
+button.primary,.filebtn{background:linear-gradient(90deg,#087f98,#145d79);border-color:#45dff6}button.warn{background:#382214;border-color:#92501e;color:#ffd6ad}button:disabled{opacity:.45}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.filebtn input{display:none}
+#preview{display:none;width:100%;max-height:440px;object-fit:contain;background:#020709;border-radius:12px;border:1px solid #263d45;margin-top:12px}
+#canvas{display:none}.note{font-size:12px;color:var(--muted);line-height:1.5}.result{color:var(--green);font-size:13px;margin-top:10px;min-height:20px}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input[type=number]{width:100%;padding:11px;border-radius:9px;border:1px solid #31505b;background:#071218;color:white;font-size:16px}
+.progress{height:10px;background:#263840;border-radius:99px;overflow:hidden;margin-top:8px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--orange),#ffd34f)}
+.footer{text-align:center;color:#6f8992;font-size:11px;margin-top:18px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}}
+</style></head>
+<body><main>
+<header class="top"><div><div class="brand">FORGE / VISION</div><div class="sub">BURN EVERY PIXEL · SCREEN ANALYZER</div></div><span class="pill">LOCAL MODE</span></header>
+<section class="panel">
+<h2>01 / SCREEN CAPTURE</h2>
+<p class="note">Upload a screenshot from Roblox. FORGE displays it and measures image colors locally on your iPhone. It does not record your screen or send the image anywhere.</p>
+<div class="actions"><label class="filebtn">＋ Choose screenshot<input id="upload" type="file" accept="image/*"></label><button id="scan" class="primary" disabled>Analyze image</button><button id="clear" class="warn" disabled>Clear</button></div>
+<img id="preview" alt="Uploaded game screenshot"><canvas id="canvas"></canvas><div id="scanResult" class="result">Waiting for a screenshot.</div>
+</section>
+<div class="two">
+<section class="panel"><h2>02 / GAME STATUS</h2><div class="grid">
+<div class="stat"><small>Coins</small><strong id="coinsView">—</strong></div>
+<div class="stat"><small>Gems</small><strong id="gemsView">—</strong></div>
+<div class="stat"><small>Pixels burned</small><strong id="burnedView">—</strong></div>
+<div class="stat"><small>World complete</small><strong id="percentView">—</strong></div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p class="note">Enter the values shown in your game. These are notes only; FORGE does not change your Roblox balance.</p>
+<label for="coins">Coins</label><input id="coins" type="number" inputmode="numeric" min="0" placeholder="e.g. 514916">
+<label for="gems">Gems</label><input id="gems" type="number" inputmode="numeric" min="0" placeholder="e.g. 213">
+<label for="burned">Pixels burned</label><input id="burned" type="number" inputmode="numeric" min="0" placeholder="e.g. 1930000">
+<label for="percent">World completion (%)</label><input id="percent" type="number" inputmode="decimal" min="0" max="100" step="0.001" placeholder="e.g. 15.610">
+<div class="actions" style="margin-top:12px"><button id="save" class="primary">Save status</button><button id="reset">Reset values</button></div>
+</section>
+<section class="panel"><h2>03 / PIXEL SCAN</h2><div class="stat"><small>Image sample</small><strong id="sampleSize">Not scanned</strong></div><div class="stat" style="margin-top:10px"><small>Color variety</small><strong id="colors">—</strong></div><div class="stat" style="margin-top:10px"><small>Brightness average</small><strong id="brightness">—</strong></div><p class="note">This is a basic image measurement, not a reliable count of remaining or burned game pixels. It cannot identify targets or decide where your avatar should move.</p></section>
+</div>
+<section class="panel"><h2>04 / AUTOMATION STATUS</h2><div class="grid">
+<div class="stat"><small>Screen recognition</small><strong style="font-size:16px;color:var(--green)">Screenshot only</strong></div>
+<div class="stat"><small>Auto movement</small><strong style="font-size:16px;color:#ffc078">Not connected</strong></div>
+<div class="stat"><small>Auto fire</small><strong style="font-size:16px;color:#ffc078">Not connected</strong></div>
+<div class="stat"><small>Game connection</small><strong style="font-size:16px;color:#ffc078">Unavailable</strong></div></div>
+<p class="note">iPhone Safari cannot press controls or move your avatar inside the separate Roblox app. FORGE is an offline screenshot and progress tracker, not a live game bot.</p></section>
+<div class="footer">FORGE VISION · YOUR SCREENSHOTS STAY ON THIS DEVICE</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let imageUrl=null;
+const fields=['coins','gems','burned','percent'];
+function showStatus(){const vals=fields.map(id=>$(id).value);$('coinsView').textContent=vals[0]?Number(vals[0]).toLocaleString():'—';$('gemsView').textContent=vals[1]?Number(vals[1]).toLocaleString():'—';$('burnedView').textContent=vals[2]?Number(vals[2]).toLocaleString():'—';$('percentView').textContent=vals[3]?`${vals[3]}%`:'—';$('bar').style.width=`${Math.max(0,Math.min(100,Number(vals[3])||0))}%`;}
+fields.forEach(id=>$(id).addEventListener('input',showStatus));
+$('upload').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(f);$('preview').src=imageUrl;$('preview').style.display='block';$('scan').disabled=false;$('clear').disabled=false;$('scanResult').textContent='Screenshot loaded. Tap Analyze image.';$('sampleSize').textContent='Ready';});
+$('scan').addEventListener('click',()=>{const img=$('preview');if(!img.naturalWidth)return;const c=$('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});const scale=Math.min(1,256/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));ctx.drawImage(img,0,0,c.width,c.height);const d=ctx.getImageData(0,0,c.width,c.height).data;let sum=0;const buckets=new Set();for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];sum+=(r+g+b)/3;buckets.add((r>>4)+','+(g>>4)+','+(b>>4));}const n=d.length/4,avg=Math.round(sum/n);$('sampleSize').textContent=`${img.naturalWidth} × ${img.naturalHeight}`;$('colors').textContent=buckets.size.toLocaleString()+' sampled';$('brightness').textContent=avg+'/255';$('scanResult').textContent='Image scan complete. Measurements are visual only; no game state was changed.';});
+$('clear').addEventListener('click',()=>{if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;$('upload').value='';$('preview').removeAttribute('src');$('preview').style.display='none';$('scan').disabled=true;$('clear').disabled=true;$('scanResult').textContent='Waiting for a screenshot.';$('sampleSize').textContent='Not scanned';$('colors').textContent='—';$('brightness').textContent='—';});
+$('save').addEventListener('click',()=>{const data={};fields.forEach(id=>data[id]=$(id).value);try{localStorage.setItem('forgeVisionStatus',JSON.stringify(data));$('scanResult').textContent='Progress notes saved on this device.';}catch(e){$('scanResult').textContent='Could not save on this browser.';}showStatus();});
+$('reset').addEventListener('click',()=>{fields.forEach(id=>$(id).value='');try{localStorage.removeItem('forgeVisionStatus');}catch(e){}showStatus();});
+try{const saved=JSON.parse(localStorage.getItem('forgeVisionStatus')||'null');if(saved)fields.forEach(id=>$(id).value=saved[id]||'');}catch(e){}showStatus();
+</script></body></html>
