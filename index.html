@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>FORGE MOBILE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050b16;color:#eaf5ff;font-family:Arial,sans-serif;padding:14px}
+header{padding:18px 8px;color:#16baff;font-size:27px;font-weight:900;text-shadow:0 0 15px #008cff}
+.panel{background:#0c192b;border:1px solid #087dc5;border-radius:13px;padding:14px;margin-bottom:13px}
+h3{color:#35caff;margin:0 0 12px}
+textarea{width:100%;height:190px;background:#030914;color:#65d5ff;border:1px solid #17578b;border-radius:9px;padding:12px;font:14px monospace;resize:vertical}
+button{background:#102b48;color:white;border:1px solid #168bdb;border-radius:8px;padding:12px;font-weight:bold;cursor:pointer}
+button:active{background:#087fc7}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.library{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#console{background:#020811;color:#46ed9a;padding:12px;border-radius:8px;min-height:95px;max-height:180px;overflow:auto;font:13px monospace;white-space:pre-wrap}
+small{color:#91aac5}
+</style>
+</head>
+<body>
+
+<header>⚡ FORGE MOBILE</header>
+
+<div class="panel">
+<h3>⌘ SCRIPT EDITOR</h3>
+<textarea id="editor" spellcheck="false">-- FORGE MOBILE
+help</textarea>
+<div class="buttons">
+<button onclick="run()">▶ RUN</button>
+<button onclick="clearEditor()">CLEAR</button>
+<button onclick="saveScript()">SAVE SCRIPT</button>
+<button onclick="resetDemo()">RESET</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>▣ SCRIPT LIBRARY</h3>
+<div class="library">
+<button onclick="load('help')">❔ Help</button>
+<button onclick="load('speed')">⚡ Speed</button>
+<button onclick="load('jump')">⬆ Jump</button>
+<button onclick="load('heal')">♥ Heal</button>
+<button onclick="load('reset')">↻ Reset</button>
+<button onclick="load('status')">◉ Status</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>⌁ OUTPUT CONSOLE</h3>
+<div id="console">[INFO] FORGE MOBILE READY</div>
+<br>
+<button onclick="clearConsole()">CLEAR CONSOLE</button>
+</div>
+
+<div class="panel">
+<h3>⚙ SETTINGS</h3>
+<div id="stats">Speed: 16<br>Jump: 50<br>Health: 100</div>
+<br>
+<small>These are simulated values for this web app.</small>
+</div>
+
+<script>
+let player={speed:16,jump:50,health:100};
+const editor=document.getElementById("editor");
+const output=document.getElementById("console");
+
+function log(message){
+output.textContent+="\n"+message;
+output.scrollTop=output.scrollHeight;
+}
+
+function update(){
+document.getElementById("stats").innerHTML=
+"Speed: "+player.speed+
+"<br>Jump: "+player.jump+
+"<br>Health: "+player.health;
+}
+
+const commands={
+help:()=>log("[INFO] Commands: help, speed, jump, heal, reset, status"),
+speed:()=>{player.speed=24;update();log("[DEMO] Speed set to 24");},
+jump:()=>{player.jump=65;update();log("[DEMO] Jump set to 65");},
+heal:()=>{player.health=100;update();log("[DEMO] Health restored");},
+reset:()=>{player={speed:16,jump:50,health:100};update();log("[DEMO] Reset complete");},
+status:()=>{update();log("[INFO] Status updated");}
+};
+
+function run(){
+let lines=editor.value.split("\n");
+lines.forEach(line=>{
+let command=line.trim().toLowerCase();
+if(!command||command.startsWith("--"))return;
+if(commands[command]){
+commands[command]();
+}else{
+log("[ERROR] Unknown command: "+command);
+}
+});
+}
+
+function load(name){
+editor.value=name;
+log("[INFO] Loaded "+name);
+}
+
+function clearEditor(){
+editor.value="";
+}
+
+function clearConsole(){
+output.textContent="[INFO] Console cleared";
+}
+
+function resetDemo(){
+player={speed:16,jump:50,health:100};
+update();
+editor.value="help";
+log("[INFO] Demo reset");
+}
+
+function saveScript(){
+let name=prompt("Script name?");
+if(!name)return;
+let scripts=JSON.parse(localStorage.getItem("forgeScripts")||"{}");
+scripts[name]=editor.value;
+localStorage.setItem("forgeScripts",JSON.stringify(scripts));
+log("[SUCCESS] Saved "+name);
+}
+
+update();
+</script>
+
+</body>
+</html>
